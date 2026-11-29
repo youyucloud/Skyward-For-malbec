@@ -68,3 +68,27 @@ load = []
 [backup]
 efs = ["persist"]
 data_skipped = ["vendor/tzstorage", "vendor/qtee", "vendor/fingerprint", "vendor/fpc", "vendor/goodix"]
+
+# The WLAN the phone's SoC carries: a WCN7750 (platform device
+# soc:qcom,wcn7750), driven by the installed system's own icnss2 driver.
+#
+# modules stays empty on purpose. Skyward loads a driver together with every
+# module its modules.dep names, all from the one folder it finds the driver
+# in, and the ported vendor's modules.dep names rfkill.ko from system_dlkm,
+# which is a different folder; the load would stop there. wlan-up.sh loads
+# the chain in the order the symbols need instead, and places the driver's
+# configuration file where the firmware loader looks.
+[wlan]
+modules = []
+interface = "wlan0"
+supplicant = "/vendor/bin/hw/wpa_supplicant"
+libraries = ["/system/lib64", "/vendor/lib64", "/mnt/system/system/lib64", "/mnt/system/system/lib64/bootstrap"]
+service = "android.hardware.wifi.supplicant.ISupplicant/default"
+probe = "http://connect.rom.miui.com/generate_204"
+
+# Runs once while the recovery starts, so the interface is there before the
+# WLAN screen is opened.
+[[service]]
+path = "/system/bin/sh"
+args = ["/system/bin/wlan-up.sh"]
+oneshot = true

@@ -5,3 +5,5 @@
 /artifacts/*.img.*
 *.log
 /artifacts/*.zip
+# scratch space: upstream source kept for reference while ports are worked on
+/_probe/

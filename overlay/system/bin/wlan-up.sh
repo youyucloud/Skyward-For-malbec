@@ -1,0 +1,61 @@
+#!/system/bin/sh
+# Bring the WCN7750 up inside the recovery, before the WLAN screen is used.
+#
+# Skyward's module loader needs every module a driver depends on in the same
+# folder it loads the driver from, and the ported vendor's modules.dep names
+# rfkill.ko from system_dlkm. So the driver is loaded here instead, in the
+# order its symbols need, with the driver's configuration file placed where
+# the recovery's firmware loader looks first.
+#
+# Started once by [[service]] in device.toml; ends 0 whatever happened, so a
+# phone whose WLAN stays down still reaches the rest of the recovery.
+
+say() { echo "wlan-up: $*" > /dev/kmsg 2>/dev/null; }
+
+net=/sys/class/net/wlan0
+[ -e "$net" ] && exit 0
+
+# Skyward mounts the installed system's partitions as it starts; wait for them.
+waited=0
+while [ ! -f /vendor_dlkm/lib/modules/icnss2.ko ] && [ $waited -lt 60 ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+[ -f /vendor_dlkm/lib/modules/icnss2.ko ] || { say "no driver in vendor_dlkm"; exit 0; }
+
+# The driver asks for this file while it probes, and asks from the top of the
+# loader's folders; /etc/firmware is the first one a recovery can write.
+mkdir -p /etc/firmware/wlan/qca_cld/wcn7750
+if [ -f /vendor/etc/wifi/wcn7750/WCNSS_qcom_cfg.ini ]; then
+    cp -f /vendor/etc/wifi/wcn7750/WCNSS_qcom_cfg.ini /etc/firmware/wlan/qca_cld/wcn7750/
+else
+    say "no WCNSS_qcom_cfg.ini in vendor"
+fi
+
+load() {
+    for f in "$@"; do
+        [ -f "$f" ] && insmod "$f" 2>/dev/null
+    done
+}
+
+# rfkill is the kernel's own, in system_dlkm; cfg80211 follows it.
+load /system_dlkm/lib/modules/rfkill.ko
+load /lib/modules/cfg80211.ko /vendor_dlkm/lib/modules/cfg80211.ko
+
+# The chip's service modules first, the platform driver next, the driver last.
+for m in cnss_prealloc smem-mailbox cnss_nl qmi_helpers rproc_qcom_common \
+         pdr_interface wlan_firmware_service cnss_plat_ipc_qmi_svc cnss_utils \
+         icnss2 qca_cld3_wcn7750; do
+    load "/vendor_dlkm/lib/modules/$m.ko"
+done
+
+# What tells the platform driver the chip may start.
+[ -e /sys/kernel/icnss/wpss_boot ] && echo 1 > /sys/kernel/icnss/wpss_boot 2>/dev/null
+
+waited=0
+while [ ! -e "$net" ] && [ $waited -lt 20 ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+[ -e "$net" ] && say "wlan0 is up" || say "the driver made no wlan0"
+exit 0

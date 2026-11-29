@@ -10,6 +10,23 @@
 - 镜像产物**不入库**（100 MiB 超过 GitHub 单文件上限），作为 Release 资产
   单独发布，SHA256 见 `artifacts/SHA256SUMS.txt`。
 
+## 0.5.1-r1（WLAN 修复）— 2026-11-30
+
+镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，
+SHA256 `3928b6258e5960279f9b0d7d722c995b138f617bd73714c715c5d6ef804d6496`。
+
+- 主页恢复 **WLAN** 入口。此前 `device.toml` 整段缺少 `[wlan]`，而
+  Skyward 的 `Screen::Wlan => self.wlan.is_some()`，没有配置就不显示入口；
+- 补齐 WCN7750 的启动链（实机核对：平台设备 `17110040.qcom,wcn7750`，
+  驱动在 `vendor_dlkm`）：`wlan-up.sh` 开机时把
+  `WCNSS_qcom_cfg.ini` 放到 `/etc/firmware/wlan/qca_cld/wcn7750/`，
+  按符号依赖顺序加载
+  `rfkill → cfg80211 → cnss_* → wlan_firmware_service → icnss2 →
+  qca_cld3_wcn7750`，再写 `/sys/kernel/icnss/wpss_boot` 启动芯片；
+- 没有直接用 `[wlan] modules`：Skyward 只在「找到驱动的那一个目录」内解析
+  `modules.dep`，而移植系统的依赖表把 `rfkill.ko` 指向 `system_dlkm`，
+  跨目录会以 `rfkill.ko is listed in ... but missing` 中断。
+
 ## 0.5.1-r1 — 2026-11-29 · 首个移植版
 
 镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，
