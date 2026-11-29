@@ -58,6 +58,18 @@ while [ ! -e "$net" ] && [ $waited -lt 20 ]; do
     waited=$((waited + 1))
 done
 
+# The driver has no factory address for this port and picks a random one at
+# every boot, so a hotspot sees a different client each time and the ones it
+# remembers pile up. Derive one from the SoC's serial number instead: the same
+# on every boot of this unit, and different between units.
+serial=$(cat /sys/devices/soc0/serial_number 2>/dev/null)
+if [ -n "$serial" ]; then
+    mac=$(printf "00:03:7f:%02x:%02x:%02x" $(( (serial >> 16) & 255 )) $(( (serial >> 8) & 255 )) $(( serial & 255 )))
+    ifconfig wlan0 down 2>/dev/null
+    ifconfig wlan0 hw ether "$mac" 2>/dev/null && say "address is $mac"
+    ifconfig wlan0 up 2>/dev/null
+fi
+
 # The driver puts the radio to sleep between beacons by default. A hotspot
 # then holds its acknowledgement of the address it offered until the next
 # DTIM, and the recovery sees a server that offered an address and never gave
