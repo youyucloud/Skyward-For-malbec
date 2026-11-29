@@ -15,6 +15,9 @@ recovery 里的 Skyward 能自己检查新版本、下载并刷入新的 recover
 
        skyward-v0.5.1-r2-malbec-<原厂版本号>.zip
 
+   匹配只看两件事：名字以 skyward-<tag>-malbec- 开头、以 .zip 结尾。**前缀末尾那个
+   连字符必须保留**，所以 skyward-v0.5.1-malbec.zip 是不匹配的；连字符后面写什么
+   都可以，不写原厂版本号也不影响检测。
 4. 该资源必须带 GitHub 记录的 digest（sha256:…），否则会被拒绝。
 5. 下载时先请求资源的 API 地址（/releases/assets/<id>，带
    Accept: application/octet-stream），由 302 拿到真实地址；下载完按 SHA-256 校验，
@@ -45,8 +48,8 @@ recovery 里的 Skyward 能自己检查新版本、下载并刷入新的 recover
 
 1. 改 VERSION，例如 0.5.1-r2；
 2. 跑 scripts/build.ps1（或 build.sh）重新打包；
-3. 把 artifacts/skyward-malbec-<VERSION>.img（产物名跟随 VERSION 自动生成）压成 zip，命名
-   skyward-v0.5.1-r2-malbec-<原厂版本>.zip；
+3. 把 artifacts/skyward-malbec-<VERSION>.img（产物名跟随 VERSION 自动生成）压成 zip，
+   命名 skyward-<tag>-malbec-<任意>.zip，例如 skyward-v0.5.1-r2-malbec-recovery.zip；
 4. 在 GitHub 建 release，tag 打 v0.5.1-r2，把 zip 传上去，**不要勾
    pre-release / draft**（releases/latest 会跳过它们）。
 

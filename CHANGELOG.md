@@ -14,7 +14,7 @@
 
 镜像 `skyward-malbec-0.5.1.img`，104,857,600 字节，
 SHA256 `dcd4c71baa111937aed077d0d902a90d4b2d496b754b2df5fdf7409572433a29`。
-发布包 `skyward-v0.5.1-malbec-OS3.0.309.0_v2.1.zip`，
+发布包 `skyward-v0.5.1-malbec-recovery.zip`，
 SHA256 `ba0d199bbd83951c18b77e427408c959f5faf3f41ee632b66118829925bd8620`。
 
 - 版本号去掉 `rN`，与上游 0.5.1 对齐：本机版本与 release 的 tag 同名，
