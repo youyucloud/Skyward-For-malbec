@@ -7,10 +7,14 @@ and the version is whatever the upstream Cargo.toml said. Neither can be set
 from device.toml, so this rewrites the two strings in the binary and moves
 every reference to them.
 
-The new strings go after the last loadable segment, which is stretched to
-cover them; nothing that was in the file before is overwritten. Every address
-the patch touches is checked against the upstream build first, so a different
-build stops here instead of yielding an image that fails to start.
+Both strings go into the 384 bytes of padding the linker left between
+.rela.plt and .rodata, which are already mapped by the first loadable
+segment. Nothing has to move, and no program header changes: stretching a
+segment instead would put the file's own ELF metadata (the section header
+table sits in the same page) behind .bss, and every zero-initialised global
+would come up garbage. Every address the patch touches is checked against
+the upstream build first, so a different build stops here rather than
+yielding an image that aborts on start.
 
     python scripts/patch-skyward.py --binary build/skyward-recovery \
         --version 0.5.1-r1 [--out build/skyward-recovery-patched]
@@ -24,6 +28,12 @@ UPSTREAM_URL = "https://api.github.com/repos/kirklin/skyward/releases/latest"
 
 # Text section: virtual address and file offset differ by this much.
 TEXT_VA, TEXT_OFF = 0x412F00, 0x40EF00
+
+# Empty space between .rela.plt and .rodata, in the first loadable segment,
+# where the file offset equals the virtual address.
+URL_AT = 0x5E80
+VERSION_AT = 0x5ED0
+PADDING_END = 0x6000
 
 # (address of the adrp, address the pair must already point at) for the release feed.
 URL_SITES = ((0x4231E4, 0x4FB75), (0x5C8724, 0x1BFAF5))
@@ -77,33 +87,21 @@ def main():
     args = ap.parse_args()
 
     data = bytearray(open(args.binary, "rb").read())
+    url = REPO_URL.encode()
     version = args.version.encode()
     if not version or len(version) > 4095:
         sys.exit("the version has to fit in one instruction's immediate")
+    if VERSION_AT + len(version) > PADDING_END or URL_AT + len(url) > VERSION_AT:
+        sys.exit("the strings no longer fit in the padding")
 
     def u32(off):
         return struct.unpack_from("<I", data, off)[0]
 
-    def u64(off):
-        return struct.unpack_from("<Q", data, off)[0]
-
-    def w32(off, value):
-        struct.pack_into("<I", data, off, value)
-
-    # The segment the new strings live in: the last one the loader maps.
-    e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
-    e_phentsize = struct.unpack_from("<H", data, 0x36)[0]
-    last = e_phoff + 5 * e_phentsize
-    p_offset = struct.unpack_from("<Q", data, last + 8)[0]
-    p_vaddr = struct.unpack_from("<Q", data, last + 16)[0]
-    p_filesz = struct.unpack_from("<Q", data, last + 32)[0]
-    p_memsz = struct.unpack_from("<Q", data, last + 40)[0]
-
-    def place(blob):
-        off = len(data)
-        va = p_vaddr + (off - p_offset)
-        data.extend(blob)
-        return off, va
+    def place(at, blob):
+        if any(data[at:at + len(blob)]):
+            sys.exit("the padding at %#x is not empty" % at)
+        data[at:at + len(blob)] = blob
+        return at
 
     def repoint(sites, new_va):
         for pc, old_va in sites:
@@ -119,37 +117,31 @@ def main():
                 sys.exit("the encoder does not reproduce %#x: refusing to guess" % pc)
             struct.pack_into("<II", data, off, enc_adrp(rd1, pc, new_va), enc_add(rd1, rn, new_va & 0xFFF))
 
-    def relength(addresses):
+    def relength(addresses, old_length, new_length):
         for va in addresses:
             off = va2off(va)
-            if u32(off) not in (MOVZ_5, MOVZ_5_W1):
-                sys.exit("%#x does not carry the length this patch knows" % va)
-            w32(off, movz(u32(off) & 0x1F, len(version)))
+            word = u32(off)
+            if (word & 0x7F800000) != 0x52800000:
+                sys.exit("%#x does not carry a movz" % va)
+            if ((word >> 5) & 0xFFFF) != old_length:
+                sys.exit("%#x carries %d, not %d" % (va, (word >> 5) & 0xFFFF, old_length))
+            struct.pack_into("<I", data, off, movz(word & 0x1F, new_length))
 
     # The string the release feed is read from.
-    url_off, url_va = place(REPO_URL.encode())
+    url_va = place(URL_AT, url)
     repoint(URL_SITES, url_va)
-    for pc in URL_LENGTHS:
-        off = va2off(pc)
-        w32(off, movz(u32(off) & 0x1F, len(REPO_URL.encode())))
-    ptr, ln = struct.unpack_from("<QQ", data, URL_FAT_POINTER)
-    if (ptr, ln) != (0x1BFAF5, len(UPSTREAM_URL)):
+    relength(URL_LENGTHS, len(UPSTREAM_URL), len(url))
+    if struct.unpack_from("<QQ", data, URL_FAT_POINTER) != (0x1BFAF5, len(UPSTREAM_URL)):
         sys.exit("the release feed's pointer is not the upstream one")
-    struct.pack_into("<QQ", data, URL_FAT_POINTER, url_va, len(REPO_URL.encode()))
+    struct.pack_into("<QQ", data, URL_FAT_POINTER, url_va, len(url))
 
     # The version this build is; newer releases compare against it.
-    ver_off, ver_va = place(version)
+    ver_va = place(VERSION_AT, version)
     repoint(VERSION_SITES, ver_va)
-    relength(VERSION_LENGTHS)
-    ptr, ln = struct.unpack_from("<QQ", data, VERSION_FAT_POINTER)
-    if (ptr, ln) != (0x4FBD3, len(UPSTREAM_VERSION)):
+    relength(VERSION_LENGTHS, len(UPSTREAM_VERSION), len(version))
+    if struct.unpack_from("<QQ", data, VERSION_FAT_POINTER) != (0x4FBD3, len(UPSTREAM_VERSION)):
         sys.exit("the version's pointer is not the upstream one")
     struct.pack_into("<QQ", data, VERSION_FAT_POINTER, ver_va, len(version))
-
-    new_filesz = (len(data) - p_offset + 7) & ~7
-    if new_filesz > p_memsz:
-        sys.exit("the segment has no room left for the new strings")
-    struct.pack_into("<Q", data, last + 32, new_filesz)
 
     out = args.out or args.binary
     open(out, "wb").write(data)

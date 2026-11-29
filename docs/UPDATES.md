@@ -32,10 +32,14 @@ recovery 里的 Skyward 能自己检查新版本、下载并刷入新的 recover
 - 更新源 → https://api.github.com/repos/youyucloud/Skyward-For-malbec/releases/latest
 - 自身版本 → 仓库根目录 VERSION 文件里的值（当前 0.5.1-r1）
 
-做法是把新字符串放到最后一个可加载段末尾（该段 filesz 相应延长，memsz 本来就够），
-再把所有引用它的 adrp+add、长度立即数、以及 .data.rel.ro 里的 (指针, 长度) 一起改
-过去；原有内容一个字节都不覆盖。补丁先校验上游原始字节，对不上就直接报错退出，
-不会产出半个坏镜像。
+做法是把新字符串放进 .rela.plt 与 .rodata 之间、链接器留下的 384 字节对齐空隙——
+那一段本来就在第一个可加载段的映射范围内，所以**不需要改任何程序头**。再把所有引用
+它的 adrp+add、长度立即数、以及 .data.rel.ro 里的 (指针, 长度) 一起改过去。补丁先
+校验上游原始字节，对不上就直接报错退出，不会产出半个坏镜像。
+
+> 曾经试过把字符串追加到文件末尾并延长该段 filesz，结果开机直接
+> "fatal runtime error: Unexpected TLS failure"：文件末尾那段（.comment、节头表）
+> 和 .bss 在同一页，延长 filesz 后 .bss 被这些元数据填充而不是清零，全局变量全乱。
 
 ## 发一个版本
 

@@ -35,8 +35,9 @@ SHA256 `64b0e7c6bb90bd22da0be75219678ad9c2ece715a6bdf11d86a4c73dfe20d598`。
   `youyucloud/Skyward-For-malbec` 的 releases，并把自己的版本写成
   `VERSION` 文件里的值（当前 `0.5.1-r1`）；
 - 这两项都是二进制里的常量，`device.toml` 没有字段可配，所以由
-  `scripts/patch-skyward.py` 在打包前修改：新字符串放在最后一个段末尾，
-  再改掉所有引用点；补丁先校验上游原始字节，对不上直接报错；
+  `scripts/patch-skyward.py` 在打包前修改：新字符串放进
+  `.rela.plt` 与 `.rodata` 之间 384 字节的对齐空隙（本来就在
+  映射范围内，不用动程序头），再改掉所有引用点；补丁先校验上游原始字节，对不上直接报错；
 - 机制细节与发版步骤见 `docs/UPDATES.md`。
 
 ## 0.5.1-r1（WLAN 修复）— 2026-11-30
