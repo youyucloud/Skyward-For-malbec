@@ -15,7 +15,7 @@
 ```sh
 adb reboot fastboot     #设备会自动重启，稍等片刻后确认当前设备为FastbootD模式执行下一步
 fastboot getvar current-slot        #这里假设命令返回为A
-fastboot flash recovery_a skyward-malbec-0.5.1.img
+fastboot flash recovery_a skyward-malbec-0.5.1-r1.img
 ```
 - 4.提示OKAY后手动重启到bootloder，后输入
  ```sh
