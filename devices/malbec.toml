@@ -61,13 +61,41 @@ mounted = ["persist"]
 [modules]
 sources = ["vendor_boot", "vendor_dlkm", "vendor", "system_dlkm"]
 # nvt_touch.ko is already in the vendor_boot modules.load.recovery list.
-# Add only modules the first-stage init leaves out (frpc-adsprpc for sensors,
-# WLAN driver, ...) after checking the installed system's module list.
-load = []
+# frpc-adsprpc is the FastRPC channel to the ADSP that carries the sensor
+# service; every module it depends on sits in vendor_dlkm with it.
+# The WLAN driver is brought up by wlan-up.sh, below.
+load = ["frpc-adsprpc"]
 
 [backup]
 efs = ["persist"]
 data_skipped = ["vendor/tzstorage", "vendor/qtee", "vendor/fingerprint", "vendor/fpc", "vendor/goodix"]
+
+# The sensor service runs as system and opens these; the phone's own init
+# hands them over before starting it, and a recovery runs none of its
+# scripts. [owners] would do it, but the packer decides whether a path is
+# absolute with the build host's rules, and "/dev/..." is not absolute on
+# Windows, so the handover happens in a script instead.
+[[service]]
+path = "/system/bin/sh"
+args = ["/system/bin/sensor-up.sh"]
+oneshot = true
+
+# Automatic rotation reads the orientation sensor through the sensor service.
+# pd-mapper answers the ADSP's protection-domain questions and has to be up
+# first; sscrpcd is the service itself, started as the phone starts it.
+[[service]]
+path = "/vendor/bin/pd-mapper"
+user = "system"
+groups = ["system"]
+libraries = ["/system/lib64", "/vendor/lib64", "/mnt/system/system/lib64", "/mnt/system/system/lib64/bootstrap"]
+
+[[service]]
+path = "/vendor/bin/sscrpcd"
+args = ["sensorspd", "adsp"]
+user = "system"
+groups = ["system", "wakelock"]
+capabilities = ["BLOCK_SUSPEND"]
+libraries = ["/system/lib64", "/vendor/lib64", "/mnt/system/system/lib64", "/mnt/system/system/lib64/bootstrap"]
 
 # The WLAN the phone's SoC carries: a WCN7750 (platform device
 # soc:qcom,wcn7750), driven by the installed system's own icnss2 driver.

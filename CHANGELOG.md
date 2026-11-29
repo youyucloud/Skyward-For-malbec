@@ -10,6 +10,22 @@
 - 镜像产物**不入库**（100 MiB 超过 GitHub 单文件上限），作为 Release 资产
   单独发布，SHA256 见 `artifacts/SHA256SUMS.txt`。
 
+## 0.5.1-r1（自动旋转）— 2026-11-30
+
+镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，
+SHA256 `dd0a863a2abd6ea4cecf774042b91e93f50c9972e14704e70d08a2ede664cf1d`。
+
+- 自动旋转失效的原因是**传感器服务栈没起来**：recovery 里没人加载
+  `frpc-adsprpc`，也没人启动 `pd-mapper` 与 `sscrpcd`，
+  Skyward 的 `orientation.rs` 因此拿不到 SSC 数据（日志里一条方向记录都没有）；
+- device.toml 增加 `[modules] load = ["frpc-adsprpc"]`、
+  `[[service]]` pd-mapper 与 sscrpcd，参数照抄系统原生的
+  `vendor.sensors` 定义：system 用户、system+wakelock 组、BLOCK_SUSPEND；
+- `/dev/fastrpc-adsp-secure` 在 recovery 里是 root:root 0600，新增 oneshot 脚本
+  `sensor-up.sh` 在服务启动前放开节点权限；
+- 没有用 `[owners]`：打包器用宿主机的规则判断绝对路径，Windows 上
+  `/dev/...` 不算绝对路径，会被拒绝。
+
 ## 0.5.1-r1（更新源）— 2026-11-30
 
 镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，
