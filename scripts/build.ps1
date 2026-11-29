@@ -10,8 +10,10 @@ $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $workspace = Split-Path -Parent $repo
 
-# single source of truth for the artifact name (main version follows upstream, rN = port revision)
-$imageName = "skyward-malbec-0.5.1-r1.img"
+# The version this build reports and the name of its artifact both come from
+# VERSION, so an image cannot name itself something other than what it holds.
+$version = (Get-Content -LiteralPath (Join-Path $repo "VERSION") -Raw).Trim()
+$imageName = "skyward-malbec-$version.img"
 
 if (-not $SourceImage) {
     $SourceImage = Join-Path $workspace "Skyward_yupei For TB376\skyward-v0.5.1-yupei.r1-yupei-OS4.0.12.0.XPZCNXM.img"
@@ -82,7 +84,6 @@ if ($LASTEXITCODE -ne 0) { throw "extract system/bin/recovery failed" }
 # the one in VERSION. Upstream's bytes are checked first by the patcher.
 $python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $python) { throw "python is needed to point Skyward's update feed at this fork" }
-$version = (Get-Content -LiteralPath (Join-Path $repo "VERSION") -Raw).Trim()
 & $python.Source (Join-Path $repo "scripts\patch-skyward.py") --binary $recovery --version $version
 if ($LASTEXITCODE -ne 0) { throw "patching the recovery binary failed" }
 

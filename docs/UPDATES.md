@@ -45,7 +45,7 @@ recovery 里的 Skyward 能自己检查新版本、下载并刷入新的 recover
 
 1. 改 VERSION，例如 0.5.1-r2；
 2. 跑 scripts/build.ps1（或 build.sh）重新打包；
-3. 把 artifacts/skyward-malbec-0.5.1-r1.img 压成 zip，命名
+3. 把 artifacts/skyward-malbec-<VERSION>.img（产物名跟随 VERSION 自动生成）压成 zip，命名
    skyward-v0.5.1-r2-malbec-<原厂版本>.zip；
 4. 在 GitHub 建 release，tag 打 v0.5.1-r2，把 zip 传上去，**不要勾
    pre-release / draft**（releases/latest 会跳过它们）。

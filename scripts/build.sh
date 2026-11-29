@@ -4,8 +4,10 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 workspace="$(dirname "$repo")"
 
-# single source of truth for the artifact name (main version follows upstream, rN = port revision)
-image_name="skyward-malbec-0.5.1-r1.img"
+# The version this build reports and the name of its artifact both come from
+# VERSION, so an image cannot name itself something other than what it holds.
+version="$(tr -d '[:space:]' < "$repo/VERSION")"
+image_name="skyward-malbec-$version.img"
 
 source_img="$SOURCE_IMAGE"
 stock_img="$STOCK_RECOVERY"
@@ -73,7 +75,7 @@ fi
 # Skyward's release feed and its own version are constants in the binary, so
 # they are rewritten here: the feed to this fork's releases, the version to
 # the one in VERSION. Upstream's bytes are checked first by the patcher.
-python3 "$repo/scripts/patch-skyward.py" --binary "$repo/build/skyward-recovery" --version "$(tr -d '[:space:]' < "$repo/VERSION")"
+python3 "$repo/scripts/patch-skyward.py" --binary "$repo/build/skyward-recovery" --version "$version"
 
 "$tool" extract --image "$source_img" --path "skyward/system-init" --out "$repo/build/system-init"
 
