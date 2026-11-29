@@ -1,0 +1,70 @@
+# Skyward device configuration for Lenovo Xiaoxin Pad Pro 13 (TB376FC / malbec)
+#
+# Ported from the Xiaomi Pad 8 (yupei) Skyward 0.5.1 build:
+#   skyward-v0.5.1-yupei.r1-yupei-OS4.0.12.0.XPZCNXM.img
+#
+# Hardware checked on ZUXOS 2.0.10.485 / TB376FC:
+#   13-inch LCD, 3504 x 2190, 144 Hz, 360 dpi, 10200 mAh
+#   Qualcomm Snapdragon 8s Gen 4 (SM8735P, platform "sun")
+#   Novatek SPI touch (nvt_touch, NVTCapacitiveTouchScreen / NVTCapacitivePen)
+#   modem_a / modem_b firmware partition, persist partition
+#
+# Everything below the [stock] section of the upstream examples is optional;
+# fields this file adds beyond upstream 0.5.1 are read by the r1 recovery
+# binary shipped in the source image (display brightness, touch mapping,
+# orientation, battery capacity and early init writes).
+
+[device]
+codename = "malbec"
+tablet = true
+supports_vibration = false
+brand = "Lenovo"
+model = "Lenovo Xiaoxin Pad Pro 13 (TB376FC)"
+ab = true
+soc = { hans = "第四代骁龙®8s移动平台", hant = "Snapdragon® 8s Gen 4 行動平台", en = "Snapdragon® 8s Gen 4 Mobile Platform" }
+os_version_prop = "ro.mi.os.version.incremental"
+battery_capacity_mah = 10200
+
+[init]
+writes = [{ path = "/sys/fs/selinux/enforce", value = "0" }]
+properties = { "vendor.gatekeeper.disable_spu" = "true" }
+
+[display]
+width = 3504
+height = 2190
+density = 360
+diagonal = 13.0
+normal_brightness = 4095
+minimum_brightness = 1
+
+[touch]
+# The Novatek controller is mounted rotated against the native landscape
+# panel, like the yupei one. The pen device is not a finger.
+swap_xy = true
+flip_y = true
+ignored_devices = ["NVTCapacitivePen"]
+
+[orientation]
+backend = "ssc"
+firmware = "adsps.jsn"
+calibration = { partition = "persist", path = "sensors" }
+swap_xy = true
+flip_x = true
+
+[firmware]
+partition = "modem"
+remoteproc = "adsp"
+
+[partitions]
+mounted = ["persist"]
+
+[modules]
+sources = ["vendor_boot", "vendor_dlkm", "vendor", "system_dlkm"]
+# nvt_touch.ko is already in the vendor_boot modules.load.recovery list.
+# Add only modules the first-stage init leaves out (frpc-adsprpc for sensors,
+# WLAN driver, ...) after checking the installed system's module list.
+load = []
+
+[backup]
+efs = ["persist"]
+data_skipped = ["vendor/tzstorage", "vendor/qtee", "vendor/fingerprint", "vendor/fpc", "vendor/goodix"]

@@ -1,0 +1,56 @@
+# 更新日志
+
+## 版本号规则
+
+- **主版本跟随上游 [Skyward](https://github.com/kirklin/skyward)**：本项目基于
+  Skyward **0.5.1**（commit `43ec6da`），所以版本号就是 `0.5.1`；
+- **本移植自己的迭代用修订号 `rN`**，跟在主版本后面：`0.5.1-r1`、
+  `0.5.1-r2`……git 标签同形（`v0.5.1-r1`）；
+- 上游发新版本时，主版本跟着变成 `0.6.0` 之类，`rN` 从 `r1` 重新计；
+- 镜像产物**不入库**（100 MiB 超过 GitHub 单文件上限），作为 Release 资产
+  单独发布，SHA256 见 `artifacts/SHA256SUMS.txt`。
+
+## 0.5.1-r1 — 2026-11-29 · 首个移植版
+
+镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，
+SHA256 `3f01d100b658aef03b2bc7d29a14987287a10d3457ac8663c21accbac3e87261`。
+
+首个移植版：**启动、分区挂载、界面刷写与文件操作、触屏输入全部实机通过。**
+
+### 功能
+
+- 以 TB376FC 原厂 recovery 为底，保留 malbec 的 init、fstab、内核模块，
+  只把 recovery 服务替换成 Skyward，并加入 malbec 的 `device.toml`；
+- SELinux permissive 生效（换用源 recovery 的 `system/bin/init` +
+  `linker64`），`adb shell` 直接是 root；
+- 触屏可用：点按、滑动、坐标方向均正常；
+- super 逻辑分区 `system`(erofs)、`system_ext`、`product`、`mi_ext`、
+  `odm`、`vendor`、`system_dlkm`、`vendor_dlkm`(ext4) 与 `persist`
+  全部识别并挂载；
+- 界面刷写分区正常，data 解密正常；
+- 构建可复现：`scripts/build.ps1` 从给定源镜像 + 原厂 recovery 重打出
+  相同的 SHA256。
+
+### 触摸固件
+
+`nvt_touch.ko` 是 host-download 型驱动（`Boot_Update_Firmware`），probe 时用
+`request_firmware()` 取 `csot_novatek_ts_fw.bin` 再下发给 IC。源 recovery 的
+`init.recovery.qcom.rc` 里有
+`mount none /vendor/firmware_mnt/image /vendor/firmware bind rec`，把 modem
+分区挂到 `/vendor/firmware`，而 malbec 的触摸固件正好在 vendor 分区的同一
+目录里，于是被遮住；驱动拿不到固件，IC 停在 boot ROM
+（`Selftest FAIL! FW Version: 0, NVT PID: 0x0000`），输入设备注册了但不会
+产生任何事件。
+
+本移植把这份 253,952 字节的固件放进 ramdisk 的 `system/etc/firmware/`
+（原厂 `ueventd.rc` 的 `firmware_directories` 含 `/etc/firmware/`，而
+`/etc -> /system/etc`），并在 `on fs` 里显式写
+`/sys/module/firmware_class/parameters/path`，不再依赖 vendor 的挂载顺序。
+
+### 说明
+
+- 完整刷机包（zip 安装包）未测试，不在验收范围；
+- 备份/恢复、MTP、WLAN 未逐项验证；
+- **不要在 recovery 里 `rmmod nvt_touch` 或向
+  `/sys/bus/spi/drivers/NVT-ts/unbind` 写 `spi4.0` 热重载触摸驱动**：
+  实测该 remove 路径会让内核崩溃、设备直接重启。

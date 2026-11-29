@@ -1,0 +1,18 @@
+[package]
+name = "skyward-pack-mini"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "skyward-pack-mini"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+sha2 = "0.10.9"
+skyward-bootimg = { path = "../skyward-bootimg" }
+skyward-config = { path = "../skyward-config" }
+
+[lints]
+workspace = true
