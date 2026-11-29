@@ -10,6 +10,9 @@ $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $workspace = Split-Path -Parent $repo
 
+# single source of truth for the artifact name (main version follows upstream, rN = port revision)
+$imageName = "skyward-malbec-0.5.1-r1.img"
+
 if (-not $SourceImage) {
     $SourceImage = Join-Path $workspace "Skyward_yupei For TB376\skyward-v0.5.1-yupei.r1-yupei-OS4.0.12.0.XPZCNXM.img"
 }
@@ -17,7 +20,7 @@ if (-not $StockRecovery) {
     $StockRecovery = Join-Path $workspace "images\recovery.img"
 }
 if (-not $Out) {
-    $Out = Join-Path $repo "artifacts\skyward-malbec.img"
+    $Out = Join-Path $repo "artifacts\$imageName"
 }
 
 $SourceImage = (Resolve-Path -LiteralPath $SourceImage).Path
@@ -103,7 +106,7 @@ foreach ($name in @("system/bin/recovery", "system/bin/skyward", "skyward/system
 
 $outSha = Get-Sha256 $Out
 $sums = Join-Path (Split-Path -Parent $Out) "SHA256SUMS.txt"
-Set-Content -LiteralPath $sums -Value ("{0}  skyward-malbec.img" -f $outSha) -Encoding ascii
+Set-Content -LiteralPath $sums -Value ("{0}  {1}" -f $outSha, $imageName) -Encoding ascii
 
 Write-Host ""
 Write-Host "built  $Out"

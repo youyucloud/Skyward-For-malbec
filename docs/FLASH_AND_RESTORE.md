@@ -1,9 +1,9 @@
 # 刷入与恢复 / Flash and restore
 
 设备：Lenovo Xiaoxin Pad Pro 13 (TB376FC / malbec)
-当前测试镜像：`artifacts/skyward-malbec.img`
+当前测试镜像：`artifacts/skyward-malbec-0.5.1-r1.img`
 镜像大小：104857600 bytes
-镜像 SHA256：`4be343b59bcedddac8934770d91f84fb4a034b0b18467be430930bb56c8bd230`
+镜像 SHA256：`7d9402cff48f652d7b64f57f67682b4363ee345d138cd0bdc62504ed47490d9d`
 
 > 刷入只写 `recovery_a`，不会改 boot / super / userdata。系统仍可正常启动。
 > 不要锁 bootloader，不要刷 vbmeta，不要清 data。
@@ -12,7 +12,7 @@
 
 `@powershell
 cd "D:\刷机\小新pro13\HyperOS3_TB376FC_OS3.0.309.0_v2.1_Release"
-Get-FileHash ".\Skyward For malbec\artifacts\skyward-malbec.img" -Algorithm SHA256
+Get-FileHash ".\Skyward For malbec\artifacts\skyward-malbec-0.5.1-r1.img" -Algorithm SHA256
 `@
 
 应等于上面的 SHA256。
@@ -54,7 +54,7 @@ Get-FileHash ".\Skyward For malbec\artifacts\skyward-malbec.img" -Algorithm SHA2
 当前槽位是 `a`，所以写 `recovery_a`。如果第 1 步显示 `b`，把下面命令里的 `recovery_a` 换成 `recovery_b`。
 
 `@powershell
-.\tools\fastboot.exe flash recovery_a ".\Skyward For malbec\artifacts\skyward-malbec.img"
+.\tools\fastboot.exe flash recovery_a ".\Skyward For malbec\artifacts\skyward-malbec-0.5.1-r1.img"
 .\tools\fastboot.exe reboot recovery
 `@
 

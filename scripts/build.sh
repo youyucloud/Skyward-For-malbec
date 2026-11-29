@@ -4,6 +4,9 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 workspace="$(dirname "$repo")"
 
+# single source of truth for the artifact name (main version follows upstream, rN = port revision)
+image_name="skyward-malbec-0.5.1-r1.img"
+
 source_img="$SOURCE_IMAGE"
 stock_img="$STOCK_RECOVERY"
 out="$OUT"
@@ -16,7 +19,7 @@ if [ -z "$stock_img" ]; then
     stock_img="$workspace/images/recovery.img"
 fi
 if [ -z "$out" ]; then
-    out="$repo/artifacts/skyward-malbec.img"
+    out="$repo/artifacts/$image_name"
 fi
 if [ -z "$skip_hash" ]; then
     skip_hash=0
@@ -89,7 +92,7 @@ for name in "system/bin/recovery" "system/bin/skyward" "skyward/system-init" "sk
 done
 
 out_sha="$(sha "$out")"
-printf '%s  skyward-malbec.img\n' "$out_sha" > "$(dirname "$out")/SHA256SUMS.txt"
+printf '%s  %s\n' "$out_sha" "$image_name" > "$(dirname "$out")/SHA256SUMS.txt"
 
 echo ""
 echo "built  $out"
