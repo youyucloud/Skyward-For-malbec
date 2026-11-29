@@ -10,15 +10,15 @@
 
 ## 如何安装
 注：此recovery仅在官方系统 **ZUXOS 2.0.10.485** 测试并验证，刷机之前请提前备份必要分区！！！
- 1.确认设备为TB376FC并解锁Bootloder；
- 2.前往[Releases](https://github.com/d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei/releases)下载名字包含**malbec**后缀为.zip的文件并解压
- 3.打开USB调试授权后输入一下命令：
+- 1.确认设备为TB376FC并解锁Bootloder；
+- 2.前往[Releases](https://github.com/d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei/releases)下载名字包含**malbec**后缀为.zip的文件并解压
+- 3.打开USB调试授权后输入一下命令：
 ```sh
 adb reboot fastboot     #设备会自动重启，稍等片刻后确认当前设备为FastbootD模式执行下一步
 fastboot getvar current-slot        #这里假设命令返回为A
 fastboot flash recovery_a skyward-malbec-0.5.1-r1.img
 ```
- 4.提示OKAY后手动重启到bootloder，后输入
+- 4.提示OKAY后手动重启到bootloder，后输入
  ```sh
 fastboot reboot recover
 ```
