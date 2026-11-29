@@ -4,3 +4,4 @@
 /artifacts/*.img
 /artifacts/*.img.*
 *.log
+/artifacts/*.zip

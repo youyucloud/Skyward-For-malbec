@@ -11,13 +11,15 @@
 ## 静态检查（构建产物）
 
 - 大小 104,857,600 字节，boot header v4，`kernel_size=0`；
-- ramdisk（LZ4 legacy）45,567,024 字节，cpio 521 条目；
+- ramdisk（LZ4 legacy）45,998,037 字节，cpio 524 条目；
 - AVB footer 结束于 `AVBf`（`--algorithm NONE`，未签名）；
 - 关键条目齐全：`system/bin/recovery`、`system/bin/skyward`、
   `skyward/system-init`、`skyward/device.toml`、
-  `system/etc/init/skyward-mtp.rc`、`system/etc/firmware/csot_novatek_ts_fw.bin`；
-- 镜像内取出的固件与 `super_unpacked/csot_novatek_ts_fw.bin` 的 SHA256 完全一致
-  （`6516bc98480f9f8e82e14f387447b2c6986a93aedaf749f9aa0a662bb9136079`）；
+  `system/etc/init/skyward-mtp.rc`，以及 `system/etc/firmware/` 下四份触摸固件
+  （`boe_novatek_ts_fw.bin`、`boe_novatek_ts_mp.bin`、`csot_novatek_ts_fw.bin`、
+  `csot_novatek_ts_mp.bin`，各 253,952 字节）；
+- 四份固件在镜像内与 `super_unpacked/vendor_a.img` 的 `/firmware` 原件 SHA256
+  逐一一致（`d295ab63…` / `6cfa438e…` / `6516bc98…` / `23792eb6…`）；
 - `artifacts/SHA256SUMS.txt` 记录的哈希与实际产物一致（可复现构建）。
 
 ## 触屏：现象 → 根因 → 修复
@@ -33,7 +35,7 @@
 根因：
 
 - `nvt_touch.ko` 是 host-download 型驱动，probe 时要
-  `request_firmware("csot_novatek_ts_fw.bin")`；
+  `request_firmware("<面板批次>_novatek_ts_fw.bin")`；
 - 源 recovery 的 `init.recovery.qcom.rc` 把 modem 分区 bind mount 到
   `/vendor/firmware`，遮住了 vendor 分区里的同名目录，
   固件文件因此不可见 → 下发给 IC 的固件为空 → IC 停在 boot ROM。

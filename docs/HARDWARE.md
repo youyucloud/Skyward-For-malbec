@@ -51,14 +51,20 @@
 | 输入设备 | `NVTCapacitiveTouchScreen`（event3）、`NVTCapacitivePen`（event4） |
 | 总线 | SPI `spi4.0`，驱动名 `NVT-ts`，中断挂在 msmgpio 176 |
 | 上报范围 | ABS_MT_POSITION_X 0..21900、Y 0..35040（驱动内部是 10 倍逻辑坐标） |
-| 固件 | `csot_novatek_ts_fw.bin`，253,952 字节，SHA256 `6516bc98480f9f8e82e14f387447b2c6986a93aedaf749f9aa0a662bb9136079` |
-| 固件在移植包里的位置 | vendor 分区的 `/firmware/csot_novatek_ts_fw.bin`（挂载后即 `/vendor/firmware/`） |
+| 固件 | `boe_novatek_ts_fw.bin` / `boe_novatek_ts_mp.bin` / `csot_novatek_ts_fw.bin` / `csot_novatek_ts_mp.bin`，各 253,952 字节（BOE 与 CSOT 两种面板批次各一套） |
+| 固件在移植包里的位置 | vendor 分区的 `/firmware/`（挂载后即 `/vendor/firmware/`），四份都在 |
 
 `nvt_touch.ko` 是 host-download 型驱动（符号里有 `Boot_Update_Firmware`、
 `nvt_download_firmware`、`firmware load failed, ret=%d`）：probe 时用
 `request_firmware()` 取固件再下发给 IC。取不到固件时 IC 停在 boot ROM，
 `/proc/nvt_selftest` 报 `Selftest FAIL! FW Version: 0, NVT PID: 0x0000`，
 输入设备虽然会注册、但一个触摸事件都不会产生。
+
+> TB376FC 同型号有 **BOE 和 CSOT 两种面板**，驱动按批次请求
+> `boe_novatek_ts_fw.bin` 或 `csot_novatek_ts_fw.bin`。实机验证过：只带 CSOT
+> 那份时，BOE 批次的机器 probe 阶段报
+> `Direct firmware load for boe_novatek_ts_fw.bin failed with error -2`、
+> `firmware load failed, ret=-2`，触摸完全无事件。所以 ramdisk 里四份都放了。
 
 ### 移植时踩到的坑
 
@@ -74,7 +80,7 @@ mount none /vendor/firmware_mnt/image /vendor/firmware bind rec
 
 ### 修法
 
-1. 把固件放进 ramdisk：`system/etc/firmware/csot_novatek_ts_fw.bin`。
+1. 把四份固件都放进 ramdisk 的 `system/etc/firmware/`。
    原厂 recovery 的 `system/etc/ueventd.rc` 声明了
    `firmware_directories /vendor/firmware_mnt/image/ /etc/firmware/ /odm/firmware/ /vendor/firmware/ /firmware/image/`，
    而 `/etc -> /system/etc`，所以 ramdisk 里的这份一定在搜索范围内。
