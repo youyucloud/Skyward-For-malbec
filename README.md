@@ -6,7 +6,7 @@
 
 ## 做了哪些适配
 - **底层适配**：以原厂 recovery 为底座修补 /config、/vendor、/system_root 等 init 目录和 USB 配置。只把 recovery 服务替换成 Skyward，并加入 malbec 的 `device.toml`；
-- **屏幕与触控适配**:参考yupei的Skyward项目提供的侧导航、右侧内容的双栏布局，让 Skyward 在 3504×2190 的面板上正确排版。
+- **屏幕与触控适配**:参考yupei的Skyward项目提供的侧导航、右侧内容的双栏布局，让 Skyward 在 3504×2190 的面板上正确排版，从原厂vbmeta提取的触摸固件，修复了不同面板下驱动不适配的问题。
 
 ## 如何安装
 注：此recovery仅在官方系统 **ZUXOS 2.0.10.485** 测试并验证，刷机之前请提前备份必要分区！！！
