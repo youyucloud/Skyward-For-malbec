@@ -69,6 +69,12 @@ if [ ! -x "$tool" ]; then
 fi
 
 "$tool" extract --image "$source_img" --path "system/bin/recovery" --out "$repo/build/skyward-recovery"
+
+# Skyward's release feed and its own version are constants in the binary, so
+# they are rewritten here: the feed to this fork's releases, the version to
+# the one in VERSION. Upstream's bytes are checked first by the patcher.
+python3 "$repo/scripts/patch-skyward.py" --binary "$repo/build/skyward-recovery" --version "$(tr -d '[:space:]' < "$repo/VERSION")"
+
 "$tool" extract --image "$source_img" --path "skyward/system-init" --out "$repo/build/system-init"
 
 "$tool" recovery --stock "$stock_img" --binary "$repo/build/skyward-recovery" --system-init "$repo/build/system-init" --config "$repo/devices/malbec.toml" --font "$repo/resources/fonts/MiSansVF.ttf" --mono "$repo/resources/fonts/KirkMono-Regular.ttf" --mono-license "$repo/resources/fonts/KirkMono-OFL.txt" --overlay "$repo/overlay" --out "$out"

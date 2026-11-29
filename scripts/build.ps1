@@ -76,6 +76,16 @@ $sysinit = Join-Path $build "system-init"
 
 & $tool extract --image $SourceImage --path "system/bin/recovery" --out $recovery
 if ($LASTEXITCODE -ne 0) { throw "extract system/bin/recovery failed" }
+
+# Skyward's release feed and its own version are constants in the binary, so
+# they are rewritten here: the feed to this fork's releases, the version to
+# the one in VERSION. Upstream's bytes are checked first by the patcher.
+$python = Get-Command python -ErrorAction SilentlyContinue
+if (-not $python) { throw "python is needed to point Skyward's update feed at this fork" }
+$version = (Get-Content -LiteralPath (Join-Path $repo "VERSION") -Raw).Trim()
+& $python.Source (Join-Path $repo "scripts\patch-skyward.py") --binary $recovery --version $version
+if ($LASTEXITCODE -ne 0) { throw "patching the recovery binary failed" }
+
 & $tool extract --image $SourceImage --path "skyward/system-init" --out $sysinit
 if ($LASTEXITCODE -ne 0) { throw "extract skyward/system-init failed" }
 
