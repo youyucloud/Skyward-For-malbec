@@ -33,8 +33,10 @@ SHA256 `3f01d100b658aef03b2bc7d29a14987287a10d3457ac8663c21accbac3e87261`。
 
 ### 触摸固件
 
-`nvt_touch.ko` 是 host-download 型驱动（`Boot_Update_Firmware`），probe 时用
-`request_firmware()` 取 `csot_novatek_ts_fw.bin` 再下发给 IC。源 recovery 的
+`nvt_touch.ko` 是 host-download 型驱动（`Boot_Update_Firmware`），probe 时按
+**面板批次**决定固件名（TB376FC 有 BOE 和 CSOT 两种面板，会请求
+`boe_novatek_ts_fw.bin` 或 `csot_novatek_ts_fw.bin`），再用 `request_firmware()`
+取来下发给 IC。源 recovery 的
 `init.recovery.qcom.rc` 里有
 `mount none /vendor/firmware_mnt/image /vendor/firmware bind rec`，把 modem
 分区挂到 `/vendor/firmware`，而 malbec 的触摸固件正好在 vendor 分区的同一
@@ -42,8 +44,14 @@ SHA256 `3f01d100b658aef03b2bc7d29a14987287a10d3457ac8663c21accbac3e87261`。
 （`Selftest FAIL! FW Version: 0, NVT PID: 0x0000`），输入设备注册了但不会
 产生任何事件。
 
-本移植把这份 253,952 字节的固件放进 ramdisk 的 `system/etc/firmware/`
-（原厂 `ueventd.rc` 的 `firmware_directories` 含 `/etc/firmware/`，而
+TB376FC 同型号存在 **BOE 和 CSOT 两种面板**，原厂 vendor 的 `/firmware` 里
+两种面板各有一份 `*_fw.bin` 和一份产测用的 `*_mp.bin`，共四个文件、每个
+253,952 字节。实测：只带 CSOT 那份时，BOE 批次的机器会在 probe 阶段报
+`Direct firmware load for boe_novatek_ts_fw.bin failed with error -2`，随后
+`firmware load failed, ret=-2`，触摸完全无事件。
+
+本移植把**四份全部**放进 ramdisk 的 `system/etc/firmware/`（原厂
+`ueventd.rc` 的 `firmware_directories` 含 `/etc/firmware/`，而
 `/etc -> /system/etc`），并在 `on fs` 里显式写
 `/sys/module/firmware_class/parameters/path`，不再依赖 vendor 的挂载顺序。
 
