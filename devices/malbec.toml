@@ -120,3 +120,10 @@ probe = "http://connect.rom.miui.com/generate_204"
 path = "/system/bin/sh"
 args = ["/system/bin/wlan-up.sh"]
 oneshot = true
+
+# The driver turns power save back on by itself, so the setting above does not
+# last: it came back on when the interface associated. This keeps it off for
+# as long as the recovery runs.
+[[service]]
+path = "/system/bin/sh"
+args = ["/system/bin/wlan-ps.sh"]
