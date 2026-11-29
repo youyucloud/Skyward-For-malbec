@@ -1,8 +1,6 @@
 # Skyward for Lenovo Xiaoxin Pad Pro 13
-为 **联想小新平板pro13** (malbec) 适配的 Skyward recovery。
-[原项目地址](https://github.com/kirklin/skyward) 
-
-本仓库为 Skyward 0.5.1 的 yupei（小米平板 8）recovery [项目地址](https://github.com/d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei) 适配到 TB376FC：
+为 **联想小新平板pro13** (malbec) 适配的 [Skyward recovery](https://github.com/kirklin/skyward) 。
+本仓库为 Skyward 0.5.1 的 [yupei（小米平板 8）recovery](https://github.com/d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei) 适配到 TB376FC：
 
 ## 做了哪些适配
 - **底层适配**：以原厂 recovery 为底座修补 /config、/vendor、/system_root 等 init 目录和 USB 配置。只把 recovery 服务替换成 Skyward，并加入 malbec 的 `device.toml`；
@@ -40,5 +38,5 @@ fastboot reboot recover
 - 本项目不是小米或联想的官方项目；刷机风险自负，务必保留原厂 recovery
   与数据备份。
 ### 题外话
-    这是我的第一个项目也是第一次的编辑与制作，有很多不完善的地方敬请谅解。
-    此项目的大部分工作都由ai完成，许多地方都没有进行验证可能会出现大量错误，如发现问题请提交issues我会尽我所能修复，感激不尽。
+   这是我的第一个项目也是第一次的编辑与制作，有很多不完善的地方敬请谅解。
+   此项目的大部分工作都由ai完成，许多地方都没有进行验证可能会出现大量错误，如发现问题请提交issues我会尽我所能修复，感激不尽。
