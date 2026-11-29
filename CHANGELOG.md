@@ -10,6 +10,20 @@
 - 镜像产物**不入库**（100 MiB 超过 GitHub 单文件上限），作为 Release 资产
   单独发布，SHA256 见 `artifacts/SHA256SUMS.txt`。
 
+## 0.5.1-r1（热点获取 IP）— 2026-11-30
+
+镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，
+SHA256 `80c5ab49fe8ba195b2721ab35aad5004a22e15f40ecae3dc7d07c882251328d4`。
+
+- 现象：连手机热点时经常拿不到 IP，界面判定失败，过一会儿又自己恢复；
+- 日志给关键信息：`the DHCP server at 10.213.115.139 did not give the address`，
+  即已经收到 OFFER、发出 REQUEST 后收不到 ACK —— 热点本身是醒着的，丢的是 ACK；
+- 实测 `iw dev wlan0 get power_save` 为 `on`：STA 在省电模式下，热点缓冲的
+  单播帧要等下一个 DTIM 才送达，DHCP 的 ACK 就丢在这一步；
+- wlan-up.sh 在网卡出现后执行 `iw dev wlan0 set power_save off`（recovery 一直插电，
+  没有省电的必要）。驱动每次开机都会把 power_save 重置成 on，所以必须写在开机脚本里；
+- 已在运行中的系统上验证：关掉省电后连接正常，重启后复现，与判断一致。
+
 ## 0.5.1-r1（自动旋转）— 2026-11-30
 
 镜像 `skyward-malbec-0.5.1-r1.img`，104,857,600 字节，

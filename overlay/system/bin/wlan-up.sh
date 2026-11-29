@@ -57,5 +57,15 @@ while [ ! -e "$net" ] && [ $waited -lt 20 ]; do
     sleep 1
     waited=$((waited + 1))
 done
+
+# The driver puts the radio to sleep between beacons by default. A hotspot
+# then holds its acknowledgement of the address it offered until the next
+# DTIM, and the recovery sees a server that offered an address and never gave
+# it. Keep the radio awake; a recovery is on a charger and has no battery to
+# save.
+if [ -e "$net" ] && [ -x /vendor/bin/iw ]; then
+    /vendor/bin/iw dev wlan0 set power_save off 2>/dev/null
+fi
+
 [ -e "$net" ] && say "wlan0 is up" || say "the driver made no wlan0"
 exit 0
