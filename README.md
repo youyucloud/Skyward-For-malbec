@@ -21,7 +21,7 @@ fastboot flash recovery_a skyward-malbec-0.5.1.img       #这里以0.5.1版本�
 ```
 - 4.提示OKAY后手动重启到bootloder，后输入
  ```sh
-fastboot reboot recover
+fastboot reboot recovery
 ```
  或手动选择Recovery mode
 
