@@ -7,3 +7,7 @@
 *.md text eol=lf
 *.ttf binary
 *.exe binary
+*.apk binary
+*.ko binary
+*.so binary
+*.bin binary
