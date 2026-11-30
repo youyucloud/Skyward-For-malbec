@@ -103,9 +103,9 @@ libraries = ["/system/lib64", "/vendor/lib64", "/mnt/system/system/lib64", "/mnt
 # modules stays empty on purpose. Skyward loads a driver together with every
 # module its modules.dep names, all from the one folder it finds the driver
 # in, and the ported vendor's modules.dep names rfkill.ko from system_dlkm,
-# which is a different folder; the load would stop there. wlan-up.sh loads
-# the chain in the order the symbols need instead, and places the driver's
-# configuration file where the firmware loader looks.
+# which is a different folder; the load would stop there. The service below
+# loads the chain in the order the symbols need instead, and places the
+# driver's configuration file where the firmware loader looks.
 [wlan]
 modules = []
 interface = "wlan0"
@@ -114,16 +114,10 @@ libraries = ["/system/lib64", "/vendor/lib64", "/mnt/system/system/lib64", "/mnt
 service = "android.hardware.wifi.supplicant.ISupplicant/default"
 probe = "http://connect.rom.miui.com/generate_204"
 
-# Runs once while the recovery starts, so the interface is there before the
-# WLAN screen is opened.
-[[service]]
-path = "/system/bin/sh"
-args = ["/system/bin/wlan-up.sh"]
-oneshot = true
-
-# The driver turns power save back on by itself, so the setting above does not
-# last: it came back on when the interface associated. This keeps it off for
-# as long as the recovery runs.
+# Brings the chip up and keeps its radio awake. This is a service of its own,
+# not a oneshot: the driver's firmware download takes seconds and turns power
+# save back on by itself, so the recovery's screen must not wait for it. The
+# WLAN screen is opened by hand later, by which time it has finished.
 [[service]]
 path = "/system/bin/sh"
 args = ["/system/bin/wlan-ps.sh"]
