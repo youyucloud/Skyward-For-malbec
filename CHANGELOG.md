@@ -10,6 +10,22 @@
 - 镜像产物**不入库**（100 MiB 超过 GitHub 单文件上限），作为 Release 资产
   单独发布，SHA256 见 `artifacts/SHA256SUMS.txt`。
 
+## 0.5.2-r1 — 2026-11-30 · 开机提速与 WLAN 回归修复
+
+镜像 `skyward-malbec-0.5.2-r1.img`，104,857,600 字节，
+SHA256 `c9c321f49ba33e676b6c59c35b3b1d5e355051b4e2a9c7c1e52b1509678402c9`。
+发布包 `skyward-v0.5.2-r1-malbec-recovery.zip`，
+SHA256 `ba46f504d99ad0ed4e2d67a3db39c0d0168fbfbd304f6c2aac9dc565968a9a91`。
+
+- **开机 21.6 秒 → 9.1 秒**（实测 `touch input ready`）：原来 `wlan-up.sh` 是
+  oneshot 服务，Skyward 串行执行，放固件、加载驱动、等网卡、固定 MAC 一共约 12.5 秒，
+  期间界面起不来。现在整段并入常驻服务 `wlan-ps.sh`，跑在独立线程里；
+- 修复由此引入的「正在开启WLAN」卡死：时间戳显示 Skyward 在 19.72 秒已启动
+  wpa_supplicant，而脚本在 20.18 秒为改 MAC 把网卡 down 掉，supplicant 就此失效。
+  现在只有网卡尚未被拉起时才改 MAC，且改完不再擅自把接口 up；
+- 等网卡的轮询从 1 秒改为 0.1 秒，尽量赶在 Skyward 之前拿到接口；
+- 版本号进入 `0.5.2-r1`。
+
 ## 0.5.1（开机提速）— 2026-11-30
 
 镜像 `skyward-malbec-0.5.1.img`，104,857,600 字节，

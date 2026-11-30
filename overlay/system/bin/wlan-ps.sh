@@ -49,9 +49,11 @@ bring_up() {
     # What tells the platform driver the chip may start.
     [ -e /sys/kernel/icnss/wpss_boot ] && echo 1 > /sys/kernel/icnss/wpss_boot 2>/dev/null
 
+    # Poll finely: Skyward looks for the interface every tenth of a second too,
+    # and the address can only be set while nobody has brought it up yet.
     waited=0
-    while [ ! -e "$net" ] && [ $waited -lt 20 ]; do
-        sleep 1
+    while [ ! -e "$net" ] && [ $waited -lt 200 ]; do
+        sleep 0.1
         waited=$((waited + 1))
     done
     [ -e "$net" ] && say "wlan0 is up" || say "the driver made no wlan0"
@@ -68,19 +70,32 @@ name_address() {
     esac
     mac=$(printf "00:03:7f:%02x:%02x:%02x" $(( (serial >> 16) & 255 )) $(( (serial >> 8) & 255 )) $(( serial & 255 )))
     [ "$(cat "$net/address" 2>/dev/null)" = "$mac" ] && return 0
+
+    # Never take down an interface someone else has already brought up: Skyward
+    # starts its supplicant the moment the driver makes the interface, and
+    # resetting the address under it leaves the WLAN screen waiting for a
+    # supplicant that can no longer work. A random address for this boot is a
+    # smaller loss than a WLAN that never comes on.
+    flags=$(cat "$net/flags" 2>/dev/null)
+    case "$flags" in
+        '') return 0 ;;
+    esac
+    if [ $(( flags & 1 )) -ne 0 ]; then
+        say "the interface is already up, keeping its address"
+        return 0
+    fi
+
     tried=0
     while [ $tried -lt 10 ]; do
         ifconfig wlan0 down 2>/dev/null
         if ifconfig wlan0 hw ether "$mac" 2>/dev/null; then
             say "address is $mac"
-            ifconfig wlan0 up 2>/dev/null
             return 0
         fi
         tried=$((tried + 1))
         sleep 1
     done
     say "the address would not be taken"
-    ifconfig wlan0 up 2>/dev/null
 }
 
 bring_up

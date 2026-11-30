@@ -63,7 +63,7 @@ sources = ["vendor_boot", "vendor_dlkm", "vendor", "system_dlkm"]
 # nvt_touch.ko is already in the vendor_boot modules.load.recovery list.
 # frpc-adsprpc is the FastRPC channel to the ADSP that carries the sensor
 # service; every module it depends on sits in vendor_dlkm with it.
-# The WLAN driver is brought up by wlan-up.sh, below.
+# The WLAN driver is brought up by the service at the end of this file.
 load = ["frpc-adsprpc"]
 
 [backup]
