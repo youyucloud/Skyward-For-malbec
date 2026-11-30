@@ -42,7 +42,9 @@ fastboot reboot recovery
 - 相关项目参考：
   [d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei](https://github.com/d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei)
   特别感谢此项目提供的方案与新特新！！！
+- 感谢[SUkiSU Nova](https://git.zako.shirkneko.top:20004/shirkneko/SukiSU)提供的管理器与su方案
 - 感谢：deepseek-v4.1v-flash
+
 ### 题外话
    这是我的第一个项目也是第一次的编辑与制作的项目，有很多不完善的地方敬请谅解。
    **特别注意** 此项目的大部分工作都由 **ai** 完成，许多地方可能会出现大量错误，如发现问题请提交issues我会尽我所能修复，感激不尽。
