@@ -40,7 +40,7 @@ fastboot reboot recovery
   [kirklin/skyward](https://github.com/kirklin/skyward) 0.5.1
   （commit `43ec6da`）。
 - 相关项目参考：
-  [d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei](https://github.com/kirklin/skyward)
+  [d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei](https://github.com/d2su8/SkywardRecovery-for-Xiaomi-Pad8-yupei)
   特别感谢此项目提供的方案与新特新！！！
 - 感谢：deepseek-v4.1v-flash
 ### 题外话
